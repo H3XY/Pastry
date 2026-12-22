@@ -1,6 +1,6 @@
 # Pastry Privacy Policy
 
-_Last updated: November 12, 2026_
+_Last updated: December 21, 2026_
 
 Pastry is a clipboard history app for macOS. It is built so that **what you copy never leaves your Mac**.
 
@@ -25,7 +25,9 @@ The **GitHub and Homebrew version** contacts GitHub once a day to check for a ne
 
 ## Permissions
 
-Pastry asks for **Accessibility** access so it can paste the item you pick into the app you're using. It uses this only to press ⌘V for you, and only when you choose an item.
+The **App Store version** asks for no special permissions. Choosing an item copies it, and you paste it yourself.
+
+The **GitHub and Homebrew version** asks for **Accessibility** access so it can paste the item you pick into the app you're using. It uses this only to press ⌘V for you, and only when you choose an item.
 
 ## Contact
 

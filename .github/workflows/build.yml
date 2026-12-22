@@ -30,7 +30,9 @@ jobs:
         run: ./test.sh
 
       - name: Build App Store variant
-        run: SIGN_IDENTITY=- SWIFT_FLAGS="-D APPSTORE" ./build.sh
+        run: |
+          SIGN_IDENTITY=- SWIFT_FLAGS="-D APPSTORE" ./build.sh
+          tools/check-appstore-binary.sh
 
       - name: Rebuild direct-download app for the artifact
         run: ./build.sh
