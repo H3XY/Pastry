@@ -1,5 +1,4 @@
 import AppKit
-import ServiceManagement
 
 @main
 @MainActor
@@ -48,31 +47,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         if !UserDefaults.standard.bool(forKey: "didFirstLaunch") {
             UserDefaults.standard.set(true, forKey: "didFirstLaunch")
-            if !AXIsProcessTrusted() { panel.openAccessibility() }
+            #if APPSTORE
+            // Nothing else tells a new user that a menu bar app has started. Wait for macOS to finish
+            // launching it first: the panel closes when it loses focus.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.panel.show() }
+            #else
+            if !AutoPaste.isAllowed { panel.openAccessibility() }
+            #endif
         }
-        syncLaunchAtLogin()
+        LoginItem.sync()
         #if !APPSTORE // the App Store handles updates
         updater.checkIfDue()
         #endif
     }
 
     func applicationWillTerminate(_ notification: Notification) { store?.saveNow() }
-
-    /// Launch at login is on by default. The choice is remembered separately from macOS's login-item
-    /// record, so after Pastry moves or is replaced by an update it re-registers at its new location.
-    private var wantsLaunchAtLogin: Bool {
-        get { UserDefaults.standard.object(forKey: "launchAtLogin") as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: "launchAtLogin") }
-    }
-
-    private func syncLaunchAtLogin() {
-        let service = SMAppService.mainApp
-        if wantsLaunchAtLogin {
-            if service.status != .enabled { try? service.register() }
-        } else if service.status == .enabled {
-            try? service.unregister()
-        }
-    }
 
     // Rebuilt every time it opens so check marks are current.
     func menuNeedsUpdate(_ menu: NSMenu) {
@@ -120,13 +109,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(keep)
 
         let login = NSMenuItem(title: "Launch at Login", action: #selector(toggleLogin), keyEquivalent: "")
-        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        login.state = LoginItem.isOn ? .on : .off
         menu.addItem(login)
 
-        if !AXIsProcessTrusted() {
+        #if !APPSTORE
+        if !AutoPaste.isAllowed {
             menu.addItem(NSMenuItem(title: "Enable Auto-Paste (Accessibility)…",
                                     action: #selector(openAX), keyEquivalent: ""))
         }
+        #endif
 
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Clear History (keeps pinned)", action: #selector(clear), keyEquivalent: ""))
@@ -180,19 +171,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func showUpdate() { if let r = updater.available { updater.offer(r) } }
     @objc private func pickSize(_ sender: NSMenuItem) { store.maxItems = sender.tag }
     @objc private func toggleLogin() {
-        do {
-            if SMAppService.mainApp.status == .enabled {
-                try SMAppService.mainApp.unregister()
-                wantsLaunchAtLogin = false
-            } else {
-                try SMAppService.mainApp.register()
-                wantsLaunchAtLogin = true
-            }
-        } catch {
-            NSAlert(error: error).runModal()
-        }
+        do { try LoginItem.toggle() } catch { NSAlert(error: error).runModal() }
     }
+    #if !APPSTORE
     @objc private func openAX() { panel.openAccessibility() }
+    #endif
     @objc private func clear() { store.clearUnpinned() }
     @objc private func quit() { NSApp.terminate(nil) }
 }

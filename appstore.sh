@@ -36,8 +36,9 @@ TEAM=$(/usr/libexec/PlistBuddy -c "Print :TeamIdentifier:0" build/profile.plist)
 APP_ID=$(/usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.application-identifier" build/profile.plist)
 [[ "$APP_ID" == "$TEAM.$BUNDLE_ID" ]] || fail "Profile is for $APP_ID, expected $TEAM.$BUNDLE_ID"
 
-# 1. Universal build with the App Store switch (no GitHub update check, no move prompt).
+# 1. Universal build with the App Store switch (no auto-paste, GitHub update check or move prompt).
 UNIVERSAL=1 SIGN_IDENTITY=- SWIFT_FLAGS="-D APPSTORE" ./build.sh
+tools/check-appstore-binary.sh "$APP"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $BUNDLE_ID" "$APP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$APP/Contents/Info.plist"
 cp "$PROFILE" "$APP/Contents/embedded.provisionprofile"

@@ -5,7 +5,7 @@ final class PanelModel: ObservableObject {
     @Published var query = ""
     @Published var selection = 0
     @Published var focusToken = 0
-    @Published var axTrusted = true
+    @Published var autoPasteAllowed = true
 
     func visible(_ store: ClipStore) -> [ClipItem] {
         let q = query.trimmingCharacters(in: .whitespaces)
@@ -16,8 +16,8 @@ final class PanelModel: ObservableObject {
 struct HistoryView: View {
     @ObservedObject var store: ClipStore
     @ObservedObject var model: PanelModel
-    var onPaste: (ClipItem) -> Void
-    var onOpenAccessibility: () -> Void
+    var onChoose: (ClipItem) -> Void
+    var onEnableAutoPaste: () -> Void = {}
     @FocusState private var searchFocused: Bool
 
     var body: some View {
@@ -54,7 +54,7 @@ struct HistoryView: View {
                             ForEach(Array(items.enumerated()), id: \.element.id) { idx, item in
                                 ClipRow(item: item, index: idx, selected: idx == model.selection, store: store)
                                     .id(item.id)
-                                    .onTapGesture { onPaste(item) }
+                                    .onTapGesture { onChoose(item) }
                             }
                         }
                         .padding(6)
@@ -68,11 +68,15 @@ struct HistoryView: View {
             Divider()
 
             HStack(spacing: 10) {
-                if model.axTrusted {
+                #if APPSTORE
+                Text("↩ copy, then ⌘V   ⇧↩ plain text   ⌘P pin   ⌘⌫ delete")
+                    .font(.system(size: 10.5)).foregroundStyle(.secondary)
+                #else
+                if model.autoPasteAllowed {
                     Text("↩ paste   ⇧↩ plain text   ⌘P pin   ⌘⌫ delete   esc")
                         .font(.system(size: 10.5)).foregroundStyle(.secondary)
                 } else {
-                    Button(action: onOpenAccessibility) {
+                    Button(action: onEnableAutoPaste) {
                         Label("Allow Accessibility to auto-paste", systemImage: "exclamationmark.triangle.fill")
                             .font(.system(size: 10.5))
                     }
@@ -80,6 +84,7 @@ struct HistoryView: View {
                     .foregroundStyle(.orange)
                     .help("Without it, choosing an item copies it and you press ⌘V yourself.")
                 }
+                #endif
                 Spacer()
                 Button("Clear") { store.clearUnpinned() }
                     .buttonStyle(.borderless)
