@@ -31,4 +31,4 @@ The **GitHub and Homebrew version** asks for **Accessibility** access so it can 
 
 ## Contact
 
-Questions about privacy? Open an issue at [github.com/H3XY/Pastry/issues](https://github.com/H3XY/Pastry/issues).
+Questions about privacy? Email [isfuji@proton.me](mailto:isfuji@proton.me), or open an issue at [github.com/H3XY/Pastry/issues](https://github.com/H3XY/Pastry/issues).
