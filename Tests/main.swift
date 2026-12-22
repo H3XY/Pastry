@@ -170,6 +170,16 @@ test("Custom shortcut labels and rules") {
     expect(HotkeyPreset.keyName(keyCode: 9, characters: "v") == "V", "letters upper-cased")
 }
 
+test("Launch at login needs the user's say-so") {
+    for appStore in [true, false] {
+        expect(!LoginItem.wanted(saved: nil, registered: false, appStore: appStore), "off on a fresh install")
+        expect(LoginItem.wanted(saved: true, registered: false, appStore: appStore), "stays on after a move")
+        expect(!LoginItem.wanted(saved: false, registered: true, appStore: appStore), "stays off once turned off")
+    }
+    expect(LoginItem.wanted(saved: nil, registered: true, appStore: false), "existing direct users keep it")
+    expect(!LoginItem.wanted(saved: nil, registered: true, appStore: true), "App Store clears one nobody chose")
+}
+
 test("Knowing when Pastry is already in Applications") {
     let home = "/Users/test"
     expect(AppMover.isInApplications("/Applications/Pastry.app", home: home), "system Applications")

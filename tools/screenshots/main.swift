@@ -51,9 +51,8 @@ func demoStore() -> ClipStore {
 @MainActor
 func renderPanel(store: ClipStore, query: String, selection: Int) -> NSBitmapImageRep {
     let model = PanelModel()
-    model.axTrusted = true
     model.query = query
-    let view = HistoryView(store: store, model: model, onPaste: { _ in }, onOpenAccessibility: {})
+    let view = HistoryView(store: store, model: model, onChoose: { _ in })
         .environment(\.colorScheme, .light)
     let host = NSHostingView(rootView: view)
     host.frame = NSRect(x: 0, y: 0, width: 400, height: 480)
@@ -128,9 +127,9 @@ MainActor.assumeIsolated {
     screenshot("screenshot-1", title: "Everything you copy, one shortcut away",
                subtitle: "Press ⇧⌘V anywhere to bring back text, links, images and files.", store: store)
     screenshot("screenshot-2", title: "Find anything as you type",
-               subtitle: "Search your whole history, then press ↩ to paste it right where you are.",
+               subtitle: "Search your whole history, press ↩ to copy it, then ⌘V to paste.",
                store: store, query: "invoice")
     screenshot("screenshot-3", title: "Pin what you use all the time",
-               subtitle: "Pinned items stay at the top. ⌘1–⌘9 paste the first nine instantly.",
+               subtitle: "Pinned items stay at the top. ⌘1–⌘9 pick the first nine instantly.",
                store: store, selection: 1)
 }

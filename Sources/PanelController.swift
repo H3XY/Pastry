@@ -35,9 +35,10 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.backgroundColor = .clear
         panel.delegate = self
 
-        let view = HistoryView(store: store, model: model,
-                               onPaste: { [weak self] in self?.paste($0) },
-                               onOpenAccessibility: { [weak self] in self?.openAccessibility() })
+        var view = HistoryView(store: store, model: model, onChoose: { [weak self] in self?.choose($0) })
+        #if !APPSTORE
+        view.onEnableAutoPaste = { [weak self] in self?.openAccessibility() }
+        #endif
         panel.contentView = NSHostingView(rootView: view)
     }
 
@@ -48,7 +49,9 @@ final class PanelController: NSObject, NSWindowDelegate {
     func show() {
         model.query = ""
         model.selection = 0
-        model.axTrusted = AXIsProcessTrusted()
+        #if !APPSTORE
+        model.autoPasteAllowed = AutoPaste.isAllowed
+        #endif
         positionNearMouse()
         panel.makeKeyAndOrderFront(nil)
         model.focusToken += 1
@@ -95,9 +98,9 @@ final class PanelController: NSObject, NSWindowDelegate {
         case 126: // up
             model.selection = max(model.selection - 1, 0)
             return true
-        case 36, 76: // return / enter; with ⇧ pastes without formatting
+        case 36, 76: // return / enter; with ⇧ drops the formatting
             if items.indices.contains(model.selection) {
-                paste(items[model.selection], plainText: flags == .shift)
+                choose(items[model.selection], plainText: flags == .shift)
             }
             return true
         default: break
@@ -119,39 +122,29 @@ final class PanelController: NSObject, NSWindowDelegate {
             hide(); return true
         case let c? where c.count == 1 && ("1"..."9").contains(c):
             let i = Int(c)! - 1
-            if items.indices.contains(i) { paste(items[i]) }
+            if items.indices.contains(i) { choose(items[i]) }
             return true
         default:
             return false
         }
     }
 
-    func paste(_ item: ClipItem, plainText: Bool = false) {
+    /// Puts the item on the clipboard and, in the direct-download version, pastes it too.
+    func choose(_ item: ClipItem, plainText: Bool = false) {
         store.write(item, plainText: plainText)
         monitor.markOwnWrite()
         if !item.pinned { store.bumpToTop(item.id) }
         hide()
-        guard AXIsProcessTrusted() else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { Self.sendCommandV() }
+        #if !APPSTORE
+        guard AutoPaste.isAllowed else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { AutoPaste.pressCommandV() }
+        #endif
     }
 
-    private static func sendCommandV() {
-        let src = CGEventSource(stateID: .combinedSessionState)
-        let v: CGKeyCode = 9
-        let down = CGEvent(keyboardEventSource: src, virtualKey: v, keyDown: true)
-        let up = CGEvent(keyboardEventSource: src, virtualKey: v, keyDown: false)
-        down?.flags = .maskCommand
-        up?.flags = .maskCommand
-        down?.post(tap: .cgAnnotatedSessionEventTap)
-        up?.post(tap: .cgAnnotatedSessionEventTap)
-    }
-
+    #if !APPSTORE
     func openAccessibility() {
         hide()
-        let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
-        if !AXIsProcessTrustedWithOptions(opts),
-           let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-            NSWorkspace.shared.open(url)
-        }
+        AutoPaste.requestPermission()
     }
+    #endif
 }

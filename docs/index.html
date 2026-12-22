@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pastry Support</title>
+<meta name="description" content="Help, answers and contact details for Pastry, the clipboard history app for Mac.">
+<link rel="icon" href="icon.png">
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --text:#1d2433; --muted:#5b6478; --line:#dfe4ee; --accent:#2f56c4; --key:#f1f4fa; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12161f; --text:#e8ecf5; --muted:#a2acc0; --line:#2b3344; --accent:#9cbcff; --key:#1f2636; } }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+  main { max-width:42rem; margin:0 auto; padding:3rem 1.25rem 4rem; }
+  header { display:flex; align-items:center; gap:1rem; margin-bottom:2rem; }
+  header img { width:72px; height:72px; }
+  h1 { font-size:1.9rem; line-height:1.2; margin:0; }
+  h2 { font-size:1.3rem; margin:2.5rem 0 .5rem; }
+  h3 { font-size:1.05rem; margin:1.5rem 0 .25rem; }
+  p { margin:.25rem 0 .75rem; }
+  a { color:var(--accent); }
+  table { border-collapse:collapse; width:100%; }
+  td { border-top:1px solid var(--line); padding:.5rem 0; vertical-align:top; }
+  td:first-child { white-space:nowrap; padding-right:1.25rem; }
+  kbd { background:var(--key); border-radius:5px; padding:.1rem .4rem; font:inherit; }
+  footer { margin-top:3rem; border-top:1px solid var(--line); padding-top:1rem; color:var(--muted); font-size:.95rem; }
+</style>
+</head>
+<body>
+<main>
+<header><img src="icon.png" alt=""><h1>Pastry Support</h1></header>
+
+<p>Pastry keeps a history of what you copy on your Mac, so you can search it and use anything in it again.</p>
+
+<h2 id="contact">Contact</h2>
+<p>Email <a href="mailto:isfuji@proton.me?subject=Pastry%20support">isfuji@proton.me</a> with a question or a problem. It helps to say which macOS and Pastry versions you have; Pastry's version is near the bottom of its menu.</p>
+<p>If you use GitHub, you can also <a href="https://github.com/H3XY/Pastry/issues/new">open an issue</a>. Issues are public, so please leave out anything private you copied.</p>
+
+<h2>Getting started</h2>
+<ol>
+  <li>Open Pastry. It has no Dock icon; look for the pasty in your menu bar.</li>
+  <li>Copy a few things as you normally would.</li>
+  <li>Press <kbd>⇧⌘V</kbd> in any app to open your history, then choose an item.</li>
+</ol>
+
+<h2>Keyboard shortcuts</h2>
+<table>
+  <tr><td><kbd>⇧⌘V</kbd></td><td>Open or close Pastry</td></tr>
+  <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Move through the list</td></tr>
+  <tr><td><kbd>↩</kbd></td><td>Choose the selected item</td></tr>
+  <tr><td><kbd>⇧↩</kbd></td><td>Choose it as plain text, without formatting</td></tr>
+  <tr><td><kbd>⌘1</kbd> to <kbd>⌘9</kbd></td><td>Choose one of the first nine items</td></tr>
+  <tr><td><kbd>⌘P</kbd></td><td>Pin or unpin, so it stays at the top</td></tr>
+  <tr><td><kbd>⌘⌫</kbd></td><td>Delete the item</td></tr>
+</table>
+
+<h2>Common questions</h2>
+
+<h3>I chose an item, but nothing was pasted</h3>
+<p><strong>App Store version:</strong> choosing an item copies it. Press <kbd>⌘V</kbd> to paste it where you want it.</p>
+<p><strong>GitHub or Homebrew version:</strong> Pastry can paste for you once you allow it in System Settings, under Privacy &amp; Security, then Accessibility.</p>
+
+<h3>⇧⌘V does nothing, or another app uses it</h3>
+<p>Open Pastry's menu, choose Shortcut, and pick another one or record your own.</p>
+
+<h3>How do I start Pastry when I log in?</h3>
+<p>Turn on Launch at Login in Pastry's menu. You can turn it off again there.</p>
+
+<h3>Something I copied isn't in the list</h3>
+<p>Check that Pause Recording is off in Pastry's menu. Pastry also skips anything an app marks as private, which many password managers do.</p>
+
+<h3>How do I delete my history?</h3>
+<p>Choose Clear History in Pastry's menu. Pinned items are kept; select one and press <kbd>⌘⌫</kbd> to delete it.</p>
+
+<h3>Where is my history stored?</h3>
+<p>Only on your Mac. The <a href="https://github.com/H3XY/Pastry/blob/main/PRIVACY.md">privacy policy</a> has the details.</p>
+
+<footer>Pastry is free and <a href="https://github.com/H3XY/Pastry">open source</a>. It needs macOS 13 or later.</footer>
+</main>
+</body>
+</html>
