@@ -180,6 +180,19 @@ test("Launch at login needs the user's say-so") {
     expect(!LoginItem.wanted(saved: nil, registered: true, appStore: true), "App Store clears one nobody chose")
 }
 
+test("Recording a shortcut twice keeps one recorder") {
+    MainActor.assumeIsolated {
+        _ = NSApplication.shared
+        let recorder = ShortcutRecorder()
+        var finished: [String] = []
+        recorder.start { _ in finished.append("first") }
+        recorder.start { _ in finished.append("second") }
+        recorder.cancel()
+        recorder.cancel()
+        expect(finished == ["first"], "the second start reuses the open recorder, got \(finished)")
+    }
+}
+
 test("Knowing when Pastry is already in Applications") {
     let home = "/Users/test"
     expect(AppMover.isInApplications("/Applications/Pastry.app", home: home), "system Applications")
