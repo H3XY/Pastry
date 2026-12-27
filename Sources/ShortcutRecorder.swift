@@ -10,6 +10,13 @@ final class ShortcutRecorder: NSObject, NSWindowDelegate {
 
     /// `onFinish` gets the new shortcut, or nil if the user cancelled.
     func start(onFinish: @escaping (HotkeyPreset?) -> Void) {
+        // Already open: a second window and key monitor would leave the first monitor behind,
+        // swallowing every key press until Pastry quits.
+        if let window {
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+            return
+        }
         self.onFinish = onFinish
 
         let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 340, height: 130),
@@ -73,6 +80,8 @@ final class ShortcutRecorder: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) { finish(nil) }
+
+    func cancel() { finish(nil) }
 
     private func finish(_ result: HotkeyPreset?) {
         guard let onFinish else { return }
